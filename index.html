@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Ribbit Clap!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <div id="screen-title" class="screen">
+    <h1 class="title-text">Ribbit Clap!</h1>
+    <div id="title-frog" class="frog-static">
+      <div class="fi"><div class="arm al"></div><div class="arm ar"></div>
+        <div class="bb"><div class="eye el"><div class="pupil"></div></div>
+          <div class="eye er"><div class="pupil"></div></div>
+          <div class="cheek cl"></div><div class="cheek cr"></div>
+          <div class="mouth"></div><div class="belly"></div></div>
+        <div class="leg ll"></div><div class="leg lr"></div></div>
+      <div class="shadow"></div>
+    </div>
+    <p class="hint dh">Press SPACE to start</p>
+    <p class="hint mh">Tap to start</p>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen hidden">
+    <div id="beat-bg"></div>
+    <div id="hud-top">
+      <div id="score-box"><span id="score-label">SCORE</span><span id="score-val">0</span></div>
+      <div id="combo-box" class="hidden"><span id="combo-val">0</span><span id="combo-label">COMBO</span></div>
+    </div>
+
+    <div id="demo-banner" class="hidden">
+      <span id="demo-icon">DEMO</span>
+      <span id="demo-desc">Watch the frog!</span>
+    </div>
+    <div id="your-turn" class="hidden">YOUR TURN!</div>
+    <div id="countin" class="hidden"></div>
+
+    <div id="stage">
+      <!-- game frog: transforms driven entirely by JS -->
+      <div id="frog">
+        <div id="fi"><!-- frog-inner, squash/stretch via JS -->
+          <div id="arm-l" class="arm"></div>
+          <div id="arm-r" class="arm"></div>
+          <div id="fbb" class="bb"><!-- body blob -->
+            <div class="eye el"><div class="pupil"></div></div>
+            <div class="eye er"><div class="pupil"></div></div>
+            <div class="cheek cl"></div><div class="cheek cr"></div>
+            <div id="fmouth" class="mouth"></div>
+            <div class="belly"></div>
+          </div>
+          <div id="leg-l" class="leg"></div>
+          <div id="leg-r" class="leg"></div>
+        </div>
+        <div id="fshadow" class="shadow"></div>
+        <div id="spark" class="hidden"></div>
+      </div>
+      <div id="judge"></div>
+      <div id="ground"></div>
+    </div>
+
+    <div id="input-hint"><span class="dh">SPACE to jump</span><span class="mh">Tap to jump</span></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen hidden">
+    <div id="result-frog" class="frog-static">
+      <div class="fi"><div class="arm al"></div><div class="arm ar"></div>
+        <div class="bb"><div class="eye el"><div class="pupil"></div></div>
+          <div class="eye er"><div class="pupil"></div></div>
+          <div class="cheek cl"></div><div class="cheek cr"></div>
+          <div class="mouth"></div><div class="belly"></div></div>
+        <div class="leg ll"></div><div class="leg lr"></div></div>
+      <div class="shadow"></div>
+    </div>
+    <div id="grade-box">
+      <div id="grade-letter">A</div>
+      <div id="grade-msg">Awesome!</div>
+    </div>
+    <div id="stats">
+      <div class="stat"><span class="sl">Score</span><span id="r-score" class="sv">0</span></div>
+      <div class="stat pf"><span class="sl">Perfect</span><span id="r-perf" class="sv">0</span></div>
+      <div class="stat gd"><span class="sl">Good</span><span id="r-good" class="sv">0</span></div>
+      <div class="stat ms"><span class="sl">Miss</span><span id="r-miss" class="sv">0</span></div>
+      <div class="stat"><span class="sl">Max Combo</span><span id="r-combo" class="sv">0</span></div>
+    </div>
+    <button id="retry-btn">Try Again</button>
+  </div>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>

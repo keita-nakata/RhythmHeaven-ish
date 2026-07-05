@@ -1,0 +1,202 @@
+/* ── reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{height:100dvh;overflow:hidden;background:linear-gradient(160deg,#aee7ff 0%,#c8f5d8 60%,#dff7e8 100%);
+  font-family:'Segoe UI',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+
+/* ── screens ── */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(8px,2.2vh,22px)}
+.screen.hidden{display:none}
+
+/* ── shared frog shapes ── */
+/* Used by title / result frogs (.frog-static) AND game frog (#frog).
+   IMPORTANT: #frog .fi and its children have NO CSS transition/animation —
+   all transforms are set by JS every rAF frame for perfect audio sync. */
+
+.frog-static,#frog{
+  --fs:clamp(50px,15vmin,105px);
+  font-size:var(--fs);
+  position:relative;width:1.8em;
+  display:flex;flex-direction:column;align-items:center
+}
+
+/* frog-inner wrapper */
+.fi{position:relative;width:1.6em;height:1.6em;transform-origin:bottom center}
+
+/* body blob */
+.bb{position:absolute;top:.18em;left:50%;transform:translateX(-50%);
+  width:1.05em;height:.92em;background:#5ec45e;
+  border-radius:50% 50% 44% 44%/56% 56% 40% 40%}
+
+/* belly */
+.belly{position:absolute;bottom:.07em;left:50%;transform:translateX(-50%);
+  width:.62em;height:.50em;background:#c5efc0;border-radius:50%}
+
+/* eyes */
+.eye{position:absolute;top:-.20em;width:.30em;height:.30em;background:#fff;
+  border-radius:50%;border:2px solid #3a9a3a;display:flex;align-items:center;justify-content:center}
+.el{left:.07em}.er{right:.07em}
+.pupil{width:55%;height:55%;background:#1a1a2e;border-radius:50%}
+
+/* cheeks */
+.cheek{position:absolute;bottom:.22em;width:.17em;height:.12em;background:#ff9db0;
+  border-radius:50%;opacity:0;transition:opacity .1s}
+.cl{left:.07em}.cr{right:.07em}
+
+/* mouth */
+.mouth{position:absolute;bottom:.12em;left:50%;transform:translateX(-50%);
+  width:.40em;height:.16em;border-bottom:3px solid #2e7a2e;border-radius:0 0 50% 50%}
+
+/* arms */
+.arm{position:absolute;top:.42em;width:.20em;height:.44em;background:#5ec45e;
+  border-radius:40%;transform-origin:top center}
+.al{left:-.10em;transform:rotate(22deg)}
+.ar{right:-.10em;transform:rotate(-22deg)}
+/* game frog arms — transforms set by JS, no CSS transition */
+#arm-l{position:absolute;top:.42em;left:-.10em;width:.20em;height:.44em;
+  background:#5ec45e;border-radius:40%;transform-origin:top center;transform:rotate(22deg)}
+#arm-r{position:absolute;top:.42em;right:-.10em;width:.20em;height:.44em;
+  background:#5ec45e;border-radius:40%;transform-origin:top center;transform:rotate(-22deg)}
+
+/* legs */
+.leg{position:absolute;bottom:.02em;width:.36em;height:.38em;
+  background:#4ab04a;border-radius:50% 50% 40% 40%}
+.ll{left:.14em;transform:rotate(-14deg)}.lr{right:.14em;transform:rotate(14deg)}
+#leg-l{position:absolute;bottom:.02em;left:.14em;width:.36em;height:.38em;
+  background:#4ab04a;border-radius:50% 50% 40% 40%;transform:rotate(-14deg)}
+#leg-r{position:absolute;bottom:.02em;right:.14em;width:.36em;height:.38em;
+  background:#4ab04a;border-radius:50% 50% 40% 40%;transform:rotate(14deg)}
+
+/* shadow */
+.shadow,#fshadow{width:.90em;height:.14em;background:rgba(0,60,0,.18);border-radius:50%;margin-top:.02em}
+
+/* spark */
+#spark{position:absolute;top:.05em;left:50%;width:.15em;height:.15em;
+  border-radius:50%;transform:translateX(-50%);pointer-events:none}
+#spark.hidden{display:none}
+#spark.pop{animation:spark-burst .28s ease-out forwards;
+  box-shadow:0 -.35em 0 .07em gold,.30em -.22em 0 .07em gold,
+    .30em .22em 0 .07em gold,0 .35em 0 .07em gold,
+    -.30em .22em 0 .07em gold,-.30em -.22em 0 .07em gold}
+@keyframes spark-burst{
+  0%{opacity:1;transform:translateX(-50%) scale(.4)}
+  55%{opacity:1;transform:translateX(-50%) scale(1.5)}
+  100%{opacity:0;transform:translateX(-50%) scale(1.9)}}
+
+/* miss/happy face modifiers (class toggled by JS on #fbb) */
+#fbb.miss-face .pupil{background:transparent;border:2px solid #1a1a2e;
+  border-radius:0;transform:rotate(45deg);width:60%;height:60%}
+#fbb.miss-face .mouth{border-bottom:none;border-top:3px solid #2e7a2e;
+  border-radius:50% 50% 0 0;bottom:.17em}
+
+/* ── title frog CSS animation ── */
+#title-frog .fi{animation:idle-bob .45s ease-in-out infinite alternate}
+
+/* ── result frog states ── */
+#result-frog.happy .fi{animation:happy-jump .55s ease-in-out infinite}
+#result-frog.happy .cl,#result-frog.happy .cr{opacity:1}
+#result-frog.happy .al{transform:rotate(-80deg)}
+#result-frog.happy .ar{transform:rotate(80deg)}
+#result-frog.sad .fi{transform:translateY(6px) scaleY(.86)}
+#result-frog.sad .mouth{border-bottom:none;border-top:3px solid #2e7a2e;
+  border-radius:50% 50% 0 0;bottom:.19em;width:.30em}
+#result-frog.sad .al{transform:rotate(40deg)}
+#result-frog.sad .ar{transform:rotate(-40deg)}
+
+@keyframes idle-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes happy-jump{
+  0%,100%{transform:translateY(0)}
+  45%{transform:translateY(-20px) scaleY(1.08) scaleX(.92)}
+  55%{transform:translateY(-20px) scaleY(1.08) scaleX(.92)}
+  85%{transform:translateY(4px) scaleY(.88) scaleX(1.08)}}
+
+/* ── title ── */
+.title-text{font-size:clamp(2rem,9vw,3.8rem);font-weight:900;color:#1a5c1a;
+  text-shadow:0 3px 0 rgba(255,255,255,.65),0 5px 14px rgba(0,0,0,.12)}
+.hint{font-size:clamp(.85rem,3vw,1.15rem);color:#2a7a2a;opacity:.8;font-weight:600;
+  animation:idle-bob 1.3s ease-in-out infinite alternate}
+@media(hover:hover) and (pointer:fine){.mh{display:none}}
+@media not all and (hover:hover){.dh{display:none}}
+
+/* ── game screen ── */
+#beat-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#7de87d 0%,transparent 65%);
+  pointer-events:none;opacity:0}
+#beat-bg.pulse{animation:beat-pulse .28s ease-out forwards}
+@keyframes beat-pulse{0%{opacity:0}12%{opacity:.14}100%{opacity:0}}
+
+#hud-top{position:absolute;top:clamp(10px,2.5vh,20px);left:0;right:0;
+  display:flex;justify-content:center;align-items:flex-start;padding:0 clamp(14px,4vw,28px)}
+#score-box{text-align:center}
+#score-label{display:block;font-size:.65rem;color:#2a7a2a;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+#score-val{display:block;font-size:clamp(1.4rem,5vw,2.1rem);font-weight:900;color:#1a5c1a}
+#combo-box{position:absolute;right:clamp(14px,4vw,28px);text-align:right}
+#combo-box.hidden{display:none}
+#combo-val{display:block;font-size:clamp(1.2rem,4vw,1.8rem);font-weight:900;color:#e67300}
+#combo-label{display:block;font-size:.60rem;color:#c05a00;letter-spacing:2px;font-weight:700}
+
+#demo-banner{position:absolute;top:clamp(12px,3.5vh,26px);left:50%;transform:translateX(-50%);
+  background:rgba(255,200,0,.9);border-radius:999px;padding:.35em 1.2em;
+  display:flex;align-items:center;gap:.6em;box-shadow:0 3px 10px rgba(0,0,0,.16);z-index:15}
+#demo-banner.hidden{display:none}
+#demo-icon{font-size:clamp(.85rem,2.8vw,1.1rem);font-weight:900;color:#7a4a00;letter-spacing:2px}
+#demo-desc{font-size:clamp(.7rem,2.3vw,.95rem);color:#7a4a00;font-weight:600}
+
+#your-turn{position:absolute;top:clamp(12px,3.5vh,26px);left:50%;transform:translateX(-50%);
+  font-size:clamp(1rem,3.8vw,1.6rem);font-weight:900;color:#fff;background:#2a9a2a;
+  border-radius:999px;padding:.3em 1.1em;letter-spacing:1px;z-index:15;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);animation:yt-pop .28s ease-out}
+#your-turn.hidden{display:none}
+@keyframes yt-pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+
+#countin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:clamp(3.5rem,17vmin,7rem);font-weight:900;color:#1a5c1a;pointer-events:none;z-index:12}
+#countin.hidden{display:none}
+#countin.pop{animation:ci-pop .48s ease-out forwards}
+@keyframes ci-pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  28%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+  65%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+
+#stage{position:relative;display:flex;flex-direction:column;align-items:center;
+  width:clamp(180px,46vmin,290px)}
+
+#ground{width:75%;height:3px;background:rgba(0,80,0,.18);border-radius:2px;margin-top:4px}
+
+#judge{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  font-size:clamp(1rem,3.8vmin,1.5rem);font-weight:900;letter-spacing:1px;
+  pointer-events:none;opacity:0;white-space:nowrap}
+#judge.pf{color:#ffd700;text-shadow:0 0 12px rgba(255,200,0,.7)}
+#judge.gd{color:#5fd45f;text-shadow:0 0 8px rgba(80,200,80,.5)}
+#judge.ms{color:#aaa}
+#judge.show{animation:judge-float .6s ease-out forwards}
+@keyframes judge-float{
+  0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.25)}
+  55%{opacity:1;transform:translateX(-50%) translateY(-22px) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-38px) scale(.85)}}
+
+#input-hint{position:absolute;bottom:clamp(12px,3vh,24px);font-size:clamp(.7rem,2.3vw,.92rem);
+  color:#2a7a2a;opacity:.55;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+/* ── result ── */
+#grade-box{text-align:center}
+#grade-letter{font-size:clamp(3.5rem,17vmin,6.5rem);font-weight:900;line-height:1}
+#grade-msg{font-size:clamp(.9rem,3.6vw,1.4rem);font-weight:700;margin-top:4px}
+.gs #grade-letter{color:#ff6b00;text-shadow:0 0 20px rgba(255,150,0,.65)}
+.ga #grade-letter{color:#d4af00}.gb #grade-letter{color:#5fc45f}
+.gc #grade-letter{color:#4a9adc}.gd #grade-letter{color:#888}
+.gs #grade-msg{color:#e05000}.ga #grade-msg{color:#b09000}
+.gb #grade-msg{color:#3a9a3a}.gc #grade-msg{color:#2a7abc}.gd #grade-msg{color:#666}
+
+#stats{display:flex;gap:clamp(5px,1.8vw,16px);flex-wrap:wrap;justify-content:center}
+.stat{background:rgba(255,255,255,.55);border-radius:12px;padding:7px 13px;text-align:center;min-width:62px}
+.sl{display:block;font-size:.60rem;text-transform:uppercase;letter-spacing:1px;color:#555;font-weight:700}
+.sv{display:block;font-size:clamp(1rem,3.5vw,1.4rem);font-weight:900;color:#1a3a1a}
+.pf .sv{color:#c8a000}.gd .sv{color:#3a9a3a}.ms .sv{color:#aa4444}
+
+#retry-btn{font-size:clamp(.9rem,3.2vw,1.2rem);font-weight:800;padding:.6em 2.1em;
+  background:#5ec45e;color:#fff;border:none;border-radius:999px;cursor:pointer;
+  box-shadow:0 4px 0 #3a9a3a,0 6px 16px rgba(0,0,0,.18);letter-spacing:1px;
+  touch-action:manipulation;transition:transform 80ms,box-shadow 80ms}
+#retry-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3a9a3a,0 2px 8px rgba(0,0,0,.14)}
